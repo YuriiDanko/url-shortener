@@ -1,5 +1,7 @@
 /target/
 
+.env
+
 .idea/
 *.iml
 *.iws
