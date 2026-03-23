@@ -13,7 +13,7 @@ public interface ShortenedUrlRepository extends JpaRepository<ShortenedUrl, Stri
 
     @Query("SELECT u FROM ShortenedUrl u WHERE u.shortenedUrl = :shortenedUrl")
     Optional<ShortenedUrl> getReferenceByShortenedUrl(@Param("shortenedUrl") String shortenedUrl);
-
-    Optional<ShortenedUrl> findByShortenedUrl(String shortenedUrl);
+    @Query("SELECT u.originalUrl FROM ShortenedUrl u WHERE u.shortenedUrl = :shortenedUrl")
+    Optional<String> getOriginalUrlByShortenedUrl(@Param("shortenedUrl") String shortenedUrl);
 
 }

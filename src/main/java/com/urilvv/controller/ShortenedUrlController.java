@@ -23,17 +23,19 @@ public class ShortenedUrlController {
         try {
             return ResponseEntity.ok(shortenedUrlService.generate(originalUrl));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Bad Request");
+            return ResponseEntity.badRequest().build();
         }
     }
 
     @GetMapping("/{shortenedUrl}")
     public ResponseEntity<?> redirect(@PathVariable("shortenedUrl") String shortenedUrl) {
-        Optional<ShortenedUrl> shortenedUrlOpt = shortenedUrlService.getShortenedUrlObj(shortenedUrl);
-
-        return shortenedUrlOpt.map(url -> ResponseEntity.status(HttpStatus.FOUND)
-                .location(URI.create(url.getOriginalUrl()))
-                .build()).orElseGet(() -> ResponseEntity.notFound().build());
+        try {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(URI.create(shortenedUrlService.getShortenedUrlObj(shortenedUrl)))
+                    .build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
 }

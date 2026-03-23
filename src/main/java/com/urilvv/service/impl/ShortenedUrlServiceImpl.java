@@ -1,5 +1,6 @@
 package com.urilvv.service.impl;
 
+import com.github.benmanes.caffeine.cache.LoadingCache;
 import com.github.f4b6a3.uuid.UuidCreator;
 import com.urilvv.model.ShortenedUrl;
 import com.urilvv.repository.ShortenedUrlRepository;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 public class ShortenedUrlServiceImpl implements ShortenedUrlService {
 
     private final ShortenedUrlRepository repository;
+    private final LoadingCache<String, Optional<String>> shortenedUrlCache;
 
     private static final String BASE62_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
@@ -34,8 +36,9 @@ public class ShortenedUrlServiceImpl implements ShortenedUrlService {
     }
 
     @Override
-    public Optional<ShortenedUrl> getShortenedUrlObj(String shortenedUrl) {
-        return repository.getReferenceByShortenedUrl(shortenedUrl);
+    public String getShortenedUrlObj(String shortenedUrl) {
+        Optional<String> cachedUrlOpt = shortenedUrlCache.get(shortenedUrl);
+        return cachedUrlOpt.orElseThrow(IllegalArgumentException::new);
     }
 
     private ShortenedUrl generateShortenedUrl(String originalUrl) throws URISyntaxException {
