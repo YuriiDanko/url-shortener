@@ -1,10 +1,11 @@
 package com.urilvv.service;
 
 import java.net.URISyntaxException;
+import java.util.Optional;
 
 public interface ShortenedUrlService {
 
     String generate(String originalUrl) throws URISyntaxException;
-    String getShortenedUrlObj(String shortenedUrl);
+    Optional<String> getOriginalUrlByShortenedUrl(String shortenedUrl);
 
 }
