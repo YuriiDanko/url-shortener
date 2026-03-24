@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import java.math.BigInteger;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -15,6 +17,7 @@ import java.util.stream.Collectors;
 @Component
 public class ShortenedUrlGenerator {
 
+    private static final int URL_TTL_MINUTES = 30; // Test amount of time - can be changed
     private static final String BASE62_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
     public ShortenedUrl generateShortenedUrl(String originalUrl) throws URISyntaxException {
@@ -27,6 +30,9 @@ public class ShortenedUrlGenerator {
                 .id(id.toString())
                 .originalUrl(sortedUri.toString())
                 .shortenedUrl(generateSlug(id))
+                .expiryTime(Instant.now()
+                        .plus(URL_TTL_MINUTES, ChronoUnit.MINUTES)
+                )
                 .build();
     }
 

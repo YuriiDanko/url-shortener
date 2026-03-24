@@ -2,10 +2,12 @@ package com.urilvv.controller;
 
 import com.urilvv.service.ShortenedUrlService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Optional;
 
 @Controller
@@ -27,10 +29,9 @@ public class ShortenedUrlController {
     @GetMapping("/{shortenedUrl}")
     public ResponseEntity<?> redirect(@PathVariable("shortenedUrl") String shortenedUrl) {
         Optional<String> originalUrl = shortenedUrlService.getOriginalUrlByShortenedUrl(shortenedUrl);
-        if (originalUrl.isPresent()) {
-            return ResponseEntity.ok(originalUrl.get());
-        }
-        return ResponseEntity.notFound().build();
+        return originalUrl.map(s -> ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(s))
+                .build()).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
 }
